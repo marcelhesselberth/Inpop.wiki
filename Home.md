@@ -144,7 +144,7 @@ Useful if a TCB ephemeris needs to be used from TT. TCB and TT tick at slightly 
 ### `close()`
 Closes the INPOP file (if it was still open).
 
-### `__del__()
+### `__del__()`
 Destructor, makes sure there are no dangling file pointers
 
 ## A word about precision
