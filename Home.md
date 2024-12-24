@@ -24,7 +24,7 @@ This will open the disk file, read the contents into memory and close the file. 
 `from inpop import Inpop` \
 `inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat", load = False)`
 
-Since 200 year INPOP files are only ~20MB in size the default is to read the file into memory. Once the file is opened or loaded we can inspect the time range for which the file has data:
+Since 200 year INPOP files are only ~20MB in size the default behaviour is to read the file into memory. Once the file is opened or loaded we can inspect the time range for which the file has data:
 
 `print(inpop.jd_beg, inpop.jd_end)` \
 `2414105.0 2488985.0`
