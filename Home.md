@@ -10,7 +10,7 @@ This library is not part of the INPOP distribution and has no connection with IM
 This library depends on Numpy. Having Numba installed will result in a speedup when the file is loaded into memory.
 
 ## Provided
-Inpop provides a single class: Inpop. Besides the properties mentioned it also computes the derivatives by evaluating the derivative of the Chebyshev polynomials. 
+The library provides a single class: Inpop. Besides the properties mentioned it also computes the derivatives by evaluating the derivative of the Chebyshev polynomials. 
 
 ## User guide
 An Inpop constructor is called with a binary INPOP (.dat) file name as its argument:
@@ -49,7 +49,7 @@ The constant record contains up to 400 values used during the ephemeris integrat
 `print(len(inpop.constants))` \
 `400`
 
-### The `info` method
+### The `info()` method
 Further details about the internals of the file can be obtained through the `info` member function:
 
 `INPOP file             inpop21a_TDB_m100_p100_tt.dat` \
@@ -77,4 +77,41 @@ Further details about the internals of the file can be obtained through the `inf
 `timescale              TDB`
 
 All of these are instance variables. As can be seen this file has a time conversion from TT to TDB (has_time is True) and units of position, velocity, time and angle are au, au/day, seconds and radians respectively. The latter is always the case, even if UNITE == 0 (meaning km and km/day). In that case the units will be automatically converted to au and au/day.
+
+### `__str__()`
+
+Abobe information can be obtained by:
+
+`print(inpop)`
+
+### `PV(jd, target, center)`
+This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
+
+` 0 mercury` \
+` 1 venus` \
+` 2 earth` \
+` 3 mars` \
+` 4 jupiter` \
+` 5 saturn` \
+` 6 uranus` \
+` 7 neptune` \
+` 8 pluto` \
+` 9 moon` \
+`10 sun` \
+`11 ssb` \
+`12 emb`
+
+If the above strings are passed to `PV` they will be converted automatically to the integer codes. As an example, the position of the moon with respect to the earth on January 1 2000 at 12:00 TDB time was:
+
+`print(inpop.PV(2451545.0, 'moon', 'earth'))` \
+`[[-0.00194928 -0.00178289 -0.00050871]` \
+` [ 0.00037167 -0.0003847  -0.00017403]]`
+
+The first row is the position in AU, the second row the velocity in AU/day. To obtain high numerical precision these positions were not converted to ICRF solar system coordinates but the calculation was kept in the earth-moon barycenter to avoid subtracting two similar numbers.
+
+The distance between the moon and the earth at that moment was:
+
+`import numpy as np` \
+`print(np.linalg.norm(inpop.PV(2451545.0, 'moon', 'earth')[0] * inpop.AU))` \
+`402448.639909  # km`
 
