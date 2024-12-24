@@ -115,3 +115,37 @@ The distance between the moon and the earth at that moment was:
 `print(np.linalg.norm(inpop.PV(2451545.0, 'moon', 'earth')[0] * inpop.AU))` \
 `402448.639909  # km`
 
+### `LBR(jd)`
+This method computes the physical libration angles of the moon. jd is again the Julian date in the ephemeris time scale. Note that since the earth and moon together rotate in the ICRF, the z-component winds linear in time with an oscillatory component superimposed. The angles are given in radians:
+
+`print(inpop.LBR(2451545.0))` \
+`[-0.05414774  0.42485577  0.71866746]`
+
+### `TTmTDB(tt_jd)`
+Time difference between the TT (terrestrial time) and TDB (barycentric dynamical time) scales, computed from the Julian date in TT. TT and TDB tick on average at the same rate but over the year there are relativistic drifts of the order of a millisecond. TDB = TT - TTmTDB(tt_jd). Given the small correction and the slow change the function can be used both ways. The correction is given in seconds.
+
+`print(inpop.TTmTDB(2451545.0))` \
+`9.928893069898122e-05  # seconds`
+
+If this transformation is not present in the inpop file `(has_time == False)` the value is computed from a series approximation. This approximation is cut off at 10 us precision.
+
+### `TTmTDB_calc(tt_td)`
+Class method that performs the approximation described above:
+
+`print(inpop.TTmTDB(2451545.0) - Inpop.TTmTDB_calc(2451545.0))` \
+`3.5314958380291e-06`
+
+### `TCGmTCB(tcg_jd)`
+Time difference between the TCB (barycentric coordinate time) and TCG (geocentric coordinate time) scales.
+
+### `TCGmTT(tt_jd)`
+Useful if a TCB ephemeris needs to be used from TT. TCB and TT tick at slightly different rates.
+
+### `close()`
+Closes the INPOP file (if it was still open).
+
+### `__del__()
+Destructor, makes sure there are no dangling file pointers
+
+## A word about precision
+Inpop is fully written in python and uses double precision arithmetic. When running tests against reference data the numerical errors are 2e-14 AU for positions and <10 us for time. When developing software that uses this library care must be taken to get Julian date floats at sub-ms precision.
