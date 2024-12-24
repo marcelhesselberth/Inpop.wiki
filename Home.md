@@ -1,4 +1,4 @@
-# Summary
+## Summary
 Inpop is a compact Python library for calculating planetary positions using the high precision INPOP ephemerides.
 INPOP ephemerides are produced and published by IMCCE (https://ftp.imcce.fr/pub/ephem/planets/). Published INPOP files contain Chebyshev coefficients for the position of the solar system bodies as well as the libration angles of the moon.
 
@@ -6,13 +6,13 @@ Since the underlying models are based in general relativity recent INPOP files a
 
 This library is not part of the INPOP distribution and has no connection with IMCCE.
 
-# Requirements
+## Requirements
 This library depends on Numpy. Having Numba installed will result in a speedup when the file is loaded into memory.
 
-# Provided
+## Provided
 Inpop provides a single class: Inpop. Besides the properties mentioned it also computes the derivatives by evaluating the derivative of the Chebyshev polynomials. 
 
-# User guide
+## User guide
 An Inpop constructor is called with a binary INPOP (.dat) file name as its argument:
 
 `from inpop import Inpop`
@@ -21,37 +21,60 @@ An Inpop constructor is called with a binary INPOP (.dat) file name as its argum
 
 This will open the disk file, read the contents into memory and close the file. When the file is in memory calculations will be accelerated by the LLVM compiler through Numba. If Numba is not available on the system the speedup by holding the file in memory will be smaller. It is also possible to keep the data fully on disk and use seek operations to read the data into buffers:
 
-`from inpop import Inpop`
-
+`from inpop import Inpop` \
 `inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat", load = False)`
 
 Since 200 year INPOP files are only ~20MB in size the default is to read the file into memory. Once the file is opened or loaded we can inspect the time range for which the file has data:
 
-`print(inpop.jd_beg, inpop.jd_end)`
-
+`print(inpop.jd_beg, inpop.jd_end)` \
 `2414105.0 2488985.0`
 
 The time range is given in Julian days in the ephemeris time scale (TDB or TCB). The time scale of this file is TDB:
 
-`print(inpop.timescale)`
-
+`print(inpop.timescale)` \
 `TDB`
 
 The following important constants are always present:
 
-`print(inpop.AU, inpop.EMRAT)`
-
+`print(inpop.AU, inpop.EMRAT)` \
 `149597870.7 81.30056789872074`
 
 Besides these constants INPOP files have a constant record which can be accessed through a dictionary:
 
-`print(inpop.constants)`
-
+`print(inpop.constants)` \
 `{'KSIZER': 1226.0, 'VERSIO': 21.1, 'FVERSI': 0.0, 'FORMAT': 11.0, 'UNITE': 1.0, 'TIMESC': 0.0, 'REDATE': 2021.0624, 'CLIGHT': 299792.458, 'GM_Mer': 4.91248045036476e-11, ...`
 
-The constant record contains up to 400 constants used during the ephemeris integration:
+The constant record contains up to 400 values used during the ephemeris integration:
 
-`print(len(inpop.constants))`
-
+`print(len(inpop.constants))` \
 `400`
+
+### The `info` method
+Further details about the internals of the file can be obtained through the `info` member function:
+
+`INPOP file             inpop21a_TDB_m100_p100_tt.dat` \
+`Byte order             Little-endian` \
+`Label                  ['INPOP21a', '', '']` \
+`JDbeg, JDend, interval 2414105.0, 2488985.0, 32.0` \
+`record_size            1226` \
+`num_const              400` \
+`AU, EMRAT              149597870.7, 81.30056789872074` \
+`DENUM                  100` \
+`librat_ptr             [819  10   4]` \
+`TTmTDB_ptr             [939  12   8]` \
+`version                21.1` \
+`fversion               0.0` \
+`format                 11.0` \
+`KSIZER                 1226` \
+`UNITE                  1` \
+`has_vel                False` \
+`has_time               True` \
+`has_asteroids          False` \
+`unit_pos               au` \
+`unit_vel               au/day` \
+`unit_time              s` \
+`unit_angle             rad` \
+`timescale              TDB`
+
+All of these are instance variables. As can be seen this file has a time conversion from TT to TDB (has_time is True) and units of position, velocity, time and angle are au, au/day, seconds and radians respectively. The latter is always the case, even if UNITE == 0 (meaning km and km/day). In that case the units will be automatically converted to au and au/day.
 
