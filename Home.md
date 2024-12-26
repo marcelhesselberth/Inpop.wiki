@@ -12,7 +12,7 @@ This library depends on Numpy. Having Numba installed will result in a speedup w
 ## Provided
 The library provides a single class: Inpop. Besides the properties mentioned it also computes the first order derivatives by evaluating both the Chebyshev polynomial at the time requested and its derivative polynomial.
 
-## User guide
+## Getting started
 An Inpop constructor is called with a binary INPOP (.dat) file name as its argument:
 
 `from inpop import Inpop`
