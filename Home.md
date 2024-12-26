@@ -80,7 +80,7 @@ All of these are instance variables. As can be seen this file has a time convers
 
 ### `__str__()`
 
-Abobe information can be obtained by:
+Above information can be obtained by:
 
 `print(inpop)`
 
