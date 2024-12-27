@@ -147,4 +147,4 @@ Closes the INPOP file (if it was still open).
 Destructor, makes sure there are no dangling file pointers
 
 ## A word about precision
-Inpop is fully written in python and uses double precision arithmetic. When running tests against reference data the numerical errors are 2e-14 AU for positions and <10 us for time. When developing software that uses this library care must be taken to get Julian date floats at sub-ms precision.
+Inpop is fully written in python and uses double precision arithmetic. When running tests against reference data the numerical errors are 2e-14 AU for positions and us level for time. If sub-ms precision is required, 2 floats should be used for the date. The first one can be used for pseudo-integer arithmetic and the second one for the day fraction. The library will subtract day offsets from the first jd argument without error and then add the day fraction to a smaller date.
