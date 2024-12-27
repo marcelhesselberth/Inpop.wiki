@@ -84,8 +84,10 @@ Above information can be obtained by:
 
 `print(inpop)`
 
-### `PV(jd, target, center)`
-This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
+### `PV(target, center, jd, jd2 = 0)`
+This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction jd2 if sub-millisecond accuracy is required.
+
+target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
 
 ` 0 mercury` \
 ` 1 venus` \
@@ -103,7 +105,7 @@ This method computes the state of a solar system body, the target, with respect 
 
 If the above strings are passed to `PV` they will be converted automatically to the integer codes. As an example, the position of the moon with respect to the earth on January 1 2000 at 12:00 TDB time was:
 
-`print(inpop.PV(2451545.0, 'moon', 'earth'))` \
+`print(inpop.PV('moon', 'earth', 2451545.0))` \
 `[[-0.00194928 -0.00178289 -0.00050871]` \
 ` [ 0.00037167 -0.0003847  -0.00017403]]`
 
@@ -112,7 +114,7 @@ The first row is the position in AU, the second row the velocity in AU/day. To o
 The distance between the moon and the earth at that moment was:
 
 `import numpy as np` \
-`print(np.linalg.norm(inpop.PV(2451545.0, 'moon', 'earth')[0] * inpop.AU))` \
+`print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
 `402448.639909  # km`
 
 ### `LBR(jd)`
@@ -137,9 +139,6 @@ Class method that performs the approximation described above:
 
 ### `TCGmTCB(tcg_jd)`
 Time difference between the TCB (barycentric coordinate time) and TCG (geocentric coordinate time) scales.
-
-### `TCGmTT(tt_jd)`
-Useful if a TCB ephemeris needs to be used from TT. TCB and TT tick at slightly different rates.
 
 ### `close()`
 Closes the INPOP file (if it was still open).
