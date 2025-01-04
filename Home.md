@@ -115,7 +115,7 @@ The first row is the position in AU, the second row the velocity in AU/day. The 
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
 `402448.639909165  # km`
 
-Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range over 2 centuries, and of many of the underlying measurements.
+Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore a scale difference occurs between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range over 2 centuries, and of many of the underlying measurements.
 
 By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
