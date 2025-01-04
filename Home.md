@@ -115,13 +115,15 @@ The first row is the position in AU, the second row the velocity in AU/day. The 
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
 `402448.639909165  # km`
 
-Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range, and of many of the underlying measurements.
+Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range over 2 centuries, and of many of the underlying measurements.
 
 By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
 `402448.2845950923 # km`
 
-As can be seen, there is a difference of 355.314 meters between these distances. The numerical precision for the earth-moon positions is in the 10 um range, much more precise than the available measurements (mm).
+As can be seen, there is a difference of 355.314 meters between these distances. The numerical precision for the earth-moon positions is in the 10 um range, much more precise than the available measurements, which are in the mm range.
+
+Note that the TDB-TCB conversions degrade numerical accuracy somewhat, to the 1e-13 AU range for Pluto at 50 AU. For maximum accuracy it is advised to use INPOP ephemeris files for the time scale in which data is required.
 
 ### `LBR(jd)`
 This method computes the physical libration angles of the moon. jd is again the Julian date in the ephemeris time scale. Note that since the earth and the moon rotate in the ICRF, the z-component winds linear in time with an oscillatory component superimposed. The angles are given in radians:
