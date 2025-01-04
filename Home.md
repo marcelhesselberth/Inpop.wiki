@@ -106,7 +106,7 @@ target and center are integers from 0 to 12. The state vectors are returned as a
 If the above strings are passed to `PV` they will be converted automatically to the integer codes. As an example, the position of the moon with respect to the earth on January 1 2000 at 12:00 TDB time was:
 
 `print(inpop.PV('moon', 'earth', 2451545.0))` \
-`[[-0.0019492816590940113 -0.0017828919060276236 -0.0005087136946011068]
+`[[-0.0019492816590940113 -0.0017828919060276236 -0.0005087136946011068] \
  [ 0.0003716704750190104 -0.0003846978294553674 -0.0001740301567948636]]`
 
 The first row is the position in AU, the second row the velocity in AU/day. The distance between the moon and the earth at that moment was:
@@ -115,7 +115,7 @@ The first row is the position in AU, the second row the velocity in AU/day. The 
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
 `402448.639909165  # km`
 
-Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that since there is a rate difference between TDB and TCB clocks, according to general relativity there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range, and of many of the underlying measurements as well.
+Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range, and of many of the underlying measurements.
 
 By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
