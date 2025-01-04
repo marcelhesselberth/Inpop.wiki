@@ -7,7 +7,7 @@ Since the underlying models are based in general relativity recent INPOP files a
 This library is not part of the INPOP distribution and has no connection with IMCCE.
 
 ## Requirements
-This library depends on Numpy. Having Numba installed will result in a speedup when the file is loaded into memory.
+The Inpop library depends on Numpy. Having Numba installed will result in a speedup when the file is loaded into memory.
 
 ## Provided
 The library provides a single class: Inpop. Besides the properties mentioned it also computes the first order derivatives by evaluating both the Chebyshev polynomial at the time requested and its derivative polynomial.
