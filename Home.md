@@ -84,7 +84,7 @@ Above information can be obtained by:
 
 `print(inpop)`
 
-### `PV(target, center, jd, jd2 = 0)`
+### `PV(target, center, jd, jd2 = 0, **kwargs)`
 This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction jd2 if sub-millisecond accuracy is required.
 
 target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
@@ -106,19 +106,25 @@ target and center are integers from 0 to 12. The state vectors are returned as a
 If the above strings are passed to `PV` they will be converted automatically to the integer codes. As an example, the position of the moon with respect to the earth on January 1 2000 at 12:00 TDB time was:
 
 `print(inpop.PV('moon', 'earth', 2451545.0))` \
-`[[-0.00194928 -0.00178289 -0.00050871]` \
-` [ 0.00037167 -0.0003847  -0.00017403]]`
+`[[-0.0019492816590940113 -0.0017828919060276236 -0.0005087136946011068]
+ [ 0.0003716704750190104 -0.0003846978294553674 -0.0001740301567948636]]`
 
-The first row is the position in AU, the second row the velocity in AU/day. To obtain high numerical precision these positions were not converted to ICRF solar system coordinates but the calculation was kept in the earth-moon barycenter to avoid subtracting two similar numbers.
-
-The distance between the moon and the earth at that moment was:
+The first row is the position in AU, the second row the velocity in AU/day. The distance between the moon and the earth at that moment was:
 
 `import numpy as np` \
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
-`402448.639909  # km`
+`402448.639909165  # km`
+
+Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that since there is a rate difference between TDB and TCB clocks, according to general relativity there is a scale difference between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range, and of many of the underlying measurements as well.
+
+By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
+`print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
+`402448.2845950923 # km`
+
+As can be seen, there is a difference of 355.314 meters between these distances. The numerical precision for the earth-moon positions is in the 10 um range, much more precise than the available measurements (mm).
 
 ### `LBR(jd)`
-This method computes the physical libration angles of the moon. jd is again the Julian date in the ephemeris time scale. Note that since the earth and moon together rotate in the ICRF, the z-component winds linear in time with an oscillatory component superimposed. The angles are given in radians:
+This method computes the physical libration angles of the moon. jd is again the Julian date in the ephemeris time scale. Note that since the earth and the moon rotate in the ICRF, the z-component winds linear in time with an oscillatory component superimposed. The angles are given in radians:
 
 `print(inpop.LBR(2451545.0))` \
 `[-0.05414774  0.42485577  0.71866746]`
@@ -129,13 +135,7 @@ Time difference between the TT (terrestrial time) and TDB (barycentric dynamical
 `print(inpop.TTmTDB(2451545.0))` \
 `9.928893069898122e-05  # seconds`
 
-If this transformation is not present in the inpop file `(has_time == False)` the value is computed from a series approximation. This approximation is cut off at 10 us precision.
-
-### `TTmTDB_calc(tt_td)`
-Class method that performs the approximation described above:
-
-`print(inpop.TTmTDB(2451545.0) - Inpop.TTmTDB_calc(2451545.0))` \
-`3.5314958380291e-06`
+The accuracy of this result is below 100ns for the past and next century.
 
 ### `TCGmTCB(tcg_jd)`
 Time difference between the TCB (barycentric coordinate time) and TCG (geocentric coordinate time) scales.
