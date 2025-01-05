@@ -84,8 +84,8 @@ Above information can be obtained by:
 
 `print(inpop)`
 
-### `PV(target, center, jd, jd2 = 0, **kwargs)`
-This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction jd2 if sub-millisecond accuracy is required.
+### `PV(jd, target, center, **kwargs)`
+This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction if sub-millisecond accuracy is required. In that case jd should be a `np.array([days, fraction], dtype=np.double)` (in that order).
 
 target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
 
@@ -115,7 +115,7 @@ The first row is the position in AU, the second row the velocity in AU/day. The 
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
 `402448.639909165  # km`
 
-Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore a scale difference occurs between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical precision of the library, which is in the 1e-14 AU range over 2 centuries, and of many of the underlying measurements.
+Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore a scale difference occurs between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical and data precision of the library.
 
 By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
 `print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
@@ -149,4 +149,4 @@ Closes the INPOP file (if it was still open).
 Destructor, makes sure there are no dangling file pointers
 
 ## A word about precision
-Inpop is fully written in python and uses double precision arithmetic. When running tests against reference data the numerical errors are 2e-14 AU for positions and sub-us level for time. If sub-ms precision is required, 2 floats should be used for the date. The first one can be used for pseudo-integer date arithmetic and the second one for the day fraction. The library will subtract day offsets from the first jd argument without error and then add the day fraction to a smaller date, resulting in high precision calculations.
+Inpop is fully written in python and uses double precision arithmetic. When running tests against reference data the numerical errors are 2e-14 AU for positions and sub-us level for time over 2 centuries. If sub-ms precision is required, 2 floats should be used for the date. The first one can be used for pseudo-integer date arithmetic and the second one for the day fraction. The library will subtract day offsets from the first jd argument without error and then add the day fraction to a smaller date, resulting in high precision calculations.
