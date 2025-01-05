@@ -85,7 +85,7 @@ Above information can be obtained by:
 `print(inpop)`
 
 ### `PV(jd, target, center, **kwargs)`
-This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction if sub-millisecond accuracy is required. In that case jd should be a `np.array([days, fraction], dtype=np.double)` (in that order).
+This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction if sub-millisecond accuracy is required. In that case jd should be a `np.array([date, time_fraction], dtype=np.double)` (in that order).
 
 target and center are integers from 0 to 12. The state vectors are returned as a numpy array [P, V] of type np.double. P and V are both 3-vectors containing the position and velocity respectively. The encoding for the target and the center is as follows:
 
@@ -131,16 +131,20 @@ This method computes the physical libration angles of the moon. jd is again the 
 `print(inpop.LBR(2451545.0))` \
 `[-0.05414774  0.42485577  0.71866746]`
 
+For increased time accuracy, again pass jd as `np.array([date, time_fraction], dtype=np.double)`.
+
 ### `TTmTDB(tt_jd)`
 Time difference between the TT (terrestrial time) and TDB (barycentric dynamical time) scales, computed from the Julian date in TT. TT and TDB tick on average at the same rate but over the year there are relativistic drifts of the order of a millisecond. TDB = TT - TTmTDB(tt_jd). Given the small correction and the slow change the function can be used both ways. The correction is given in seconds.
 
 `print(inpop.TTmTDB(2451545.0))` \
 `9.928893069898122e-05  # seconds`
 
-The accuracy of this result is below 100ns for the past and next century.
+The accuracy of this result is better than 100ns for the past and next century.
+For high precision, pass jd as a date and time array of length 2 (`np.array([date, time_fraction], dtype=np.double)`).
 
 ### `TCGmTCB(tcg_jd)`
 Time difference between the TCB (barycentric coordinate time) and TCG (geocentric coordinate time) scales.
+Again, for high precision, pass jd as a date/time array of length 2 (`np.array([date, time_fraction], dtype=np.double)`).
 
 ### `close()`
 Closes the INPOP file (if it was still open).
