@@ -15,39 +15,52 @@ The library provides a single class: Inpop. Besides the properties mentioned it 
 ## Getting started
 An Inpop constructor is called with a binary INPOP (.dat) file name as its argument:
 
-`from inpop import Inpop`
-
-`inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat")`
+```python
+from inpop import Inpop
+inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat")
+```
 
 This will open the disk file, read the contents into memory and close the file. When the file is in memory calculations will be accelerated by the LLVM compiler through Numba. If Numba is not available on the system the speedup by holding the file in memory will be smaller. It is also possible to keep the data fully on disk and use seek operations to read the data into buffers:
 
-`from inpop import Inpop` \
-`inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat", load = False)`
+```python
+from inpop import Inpop
+inpop = Inpop("inpop21a_TDB_m100_p100_tt.dat", load = False)
+```
 
 Since 200 year INPOP files are only ~20MB in size the default behaviour is to read the file into memory. Once the file is opened or loaded we can inspect the time range for which the file has data:
 
-`print(inpop.jd_beg, inpop.jd_end)` \
-`2414105.0 2488985.0`
+```python
+print(inpop.jd_beg, inpop.jd_end)
+2414105.0 2488985.0
+```
 
 The time range is given in Julian days in the ephemeris time scale (TDB or TCB). The time scale of this file is TDB:
 
-`print(inpop.timescale)` \
-`TDB`
+```python
+print(inpop.timescale)
+TDB
+```
 
 The following important constants are always present:
 
-`print(inpop.AU, inpop.EMRAT)` \
-`149597870.7 81.30056789872074`
+```python
+print(inpop.AU, inpop.EMRAT)
+149597870.7 81.30056789872074
+```
 
 Besides these constants INPOP files have a constant record which can be accessed through a dictionary:
 
-`print(inpop.constants)` \
-`{'KSIZER': 1226.0, 'VERSIO': 21.1, 'FVERSI': 0.0, 'FORMAT': 11.0, 'UNITE': 1.0, 'TIMESC': 0.0, 'REDATE': 2021.0624, 'CLIGHT': 299792.458, 'GM_Mer': 4.91248045036476e-11, ...`
+```python
+print(inpop.constants)
+{'KSIZER': 1226.0, 'VERSIO': 21.1, 'FVERSI': 0.0, 'FORMAT': 11.0, 'UNITE': 1.0, 'TIMESC': 0.0, 'REDATE': 2021.0624, 'CLIGHT': 299792.458, 'GM_Mer': 4.91248045036476e-11, ...
+```
 
 The constant record contains up to 400 values used during the ephemeris integration:
 
-`print(len(inpop.constants))` \
-`400`
+```python
+print(len(inpop.constants))
+400
+```
 
 ### The `info()` method
 Further details about the internals of the file can be obtained through the `info` member function:
@@ -82,7 +95,9 @@ All of these are instance variables. As can be seen this file has a time convers
 
 Above information can be obtained by:
 
-`print(inpop)`
+```python
+print(inpop)
+```
 
 ### `PV(jd, target, center, **kwargs)`
 This method computes the state of a solar system body, the target, with respect to a center at time jd. jd is the Julian date in the ephemeris time scale (TDB or TCB). Because of the limited precision of a double it is advised to split the Julian date in a day part and a time fraction if sub-millisecond accuracy is required. In that case jd should be a `np.array([date, time_fraction], dtype=np.double)` (in that order).
@@ -105,21 +120,28 @@ target and center are integers from 0 to 12. The state vectors are returned as a
 
 If the above strings are passed to `PV` they will be converted automatically to the integer codes. As an example, the position of the moon with respect to the earth on January 1 2000 at 12:00 TDB time was:
 
-`print(inpop.PV('moon', 'earth', 2451545.0))` \
-`[[-0.0019492816590940113 -0.0017828919060276236 -0.0005087136946011068] \
- [ 0.0003716704750190104 -0.0003846978294553674 -0.0001740301567948636]]`
+```python
+print(inpop.PV('moon', 'earth', 2451545.0))` \
+[[-0.0019492816590940113 -0.0017828919060276236 -0.0005087136946011068]
+ [ 0.0003716704750190104 -0.0003846978294553674 -0.0001740301567948636]]
+```
 
 The first row is the position in AU, the second row the velocity in AU/day. The distance between the moon and the earth at that moment was:
 
-`import numpy as np` \
-`print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))` \
-`402448.639909165  # km`
+```python
+import numpy as np
+print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0)[0] * inpop.AU))
+402448.639909165  # km`
+```
 
 Because the INPOP file opened above contains TDB data (`self.timescale == "TDB"`), the result is also given in TDB. Note that there is a rate difference between TDB and TCB clocks and according to general relativity therefore a scale difference occurs between the positions (and masses) as well. Although the correction is of order 1e-8 this falls well within the numerical and data precision of the library.
 
 By passing the keyword argument `ts` it is possible to force the result in a specific timescale:
-`print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))` \
-`402448.2845950923 # km`
+
+```python
+print(np.linalg.norm(inpop.PV('moon', 'earth', 2451545.0, ts="TCB")[0] * inpop.AU))
+402448.2845950923 # km
+```
 
 As can be seen, there is a difference of 355.314 meters between these distances. The numerical precision for the earth-moon positions is in the 10 um range, much more precise than the available measurements, which are in the mm range.
 
@@ -128,16 +150,20 @@ Note that the TDB-TCB conversions degrade numerical accuracy somewhat, to the 1e
 ### `LBR(jd)`
 This method computes the physical libration angles of the moon. jd is again the Julian date in the ephemeris time scale. Note that since the earth and the moon rotate in the ICRF, the z-component winds linear in time with an oscillatory component superimposed. The angles are given in radians:
 
-`print(inpop.LBR(2451545.0))` \
-`[-0.05414774  0.42485577  0.71866746]`
+```python
+print(inpop.LBR(2451545.0))
+[-0.05414774  0.42485577  0.71866746]
+```
 
 For increased time accuracy, again pass jd as `np.array([date, time_fraction], dtype=np.double)`.
 
 ### `TTmTDB(tt_jd)`
 Time difference between the TT (terrestrial time) and TDB (barycentric dynamical time) scales, computed from the Julian date in TT. TT and TDB tick on average at the same rate but over the year there are relativistic drifts of the order of a millisecond. TDB = TT - TTmTDB(tt_jd). Given the small correction and the slow change the function can be used both ways. The correction is given in seconds.
 
+```python
 `print(inpop.TTmTDB(2451545.0))` \
 `9.928893069898122e-05  # seconds`
+```
 
 The accuracy of this result is better than 100ns for the past and next century.
 For high precision, pass jd as a date and time array of length 2 (`np.array([date, time_fraction], dtype=np.double)`).
